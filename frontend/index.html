@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shazam Clone - Music Recognition</title>
+    <meta name="description" content="Identify any song in seconds with audio fingerprinting technology">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background Animation -->
+        <div class="background-animation">
+            <div class="wave wave1"></div>
+            <div class="wave wave2"></div>
+            <div class="wave wave3"></div>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎵</span>
+                <span class="logo-text">SoundID</span>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-view="recognize">Recognize</button>
+                <button class="nav-btn" data-view="library">Library</button>
+                <button class="nav-btn" data-view="stats">Stats</button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Recognition View -->
+            <section id="recognize-view" class="view active">
+                <div class="recognition-container">
+                    <h1 class="title">Tap to identify</h1>
+                    <p class="subtitle">Hold near the sound source</p>
+                    
+                    <!-- Main Button -->
+                    <button id="recognize-btn" class="recognize-button">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring delay-1"></div>
+                        <div class="pulse-ring delay-2"></div>
+                        <div class="button-inner">
+                            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" y1="19" x2="12" y2="23"/>
+                                <line x1="8" y1="23" x2="16" y2="23"/>
+                            </svg>
+                        </div>
+                    </button>
+                    
+                    <!-- Audio Visualizer -->
+                    <div id="visualizer" class="visualizer hidden">
+                        <canvas id="visualizer-canvas"></canvas>
+                    </div>
+                    
+                    <!-- Status Text -->
+                    <p id="status-text" class="status-text">Tap to start listening</p>
+                    
+                    <!-- Timer -->
+                    <div id="timer" class="timer hidden">
+                        <span id="timer-value">0</span>s
+                    </div>
+                </div>
+                
+                <!-- Result Card -->
+                <div id="result-card" class="result-card hidden">
+                    <div class="result-artwork">
+                        <img id="result-artwork-img" src="" alt="Album Art">
+                        <div class="artwork-placeholder">🎵</div>
+                    </div>
+                    <div class="result-info">
+                        <h2 id="result-title" class="result-title">Song Title</h2>
+                        <p id="result-artist" class="result-artist">Artist Name</p>
+                        <p id="result-album" class="result-album">Album Name</p>
+                        <div class="result-confidence">
+                            <div class="confidence-bar">
+                                <div id="confidence-fill" class="confidence-fill"></div>
+                            </div>
+                            <span id="confidence-text">Match: 95%</span>
+                        </div>
+                    </div>
+                    <button id="result-close" class="result-close">×</button>
+                </div>
+                
+                <!-- No Match Message -->
+                <div id="no-match" class="no-match hidden">
+                    <span class="no-match-icon">🔍</span>
+                    <p>No match found</p>
+                    <button id="try-again-btn" class="try-again-btn">Try Again</button>
+                </div>
+            </section>
+            
+            <!-- Library View -->
+            <section id="library-view" class="view">
+                <div class="library-header">
+                    <h1>Music Library</h1>
+                    <div class="library-actions">
+                        <button id="add-song-btn" class="action-btn">
+                            <span>+</span> Add Song
+                        </button>
+                        <button id="index-library-btn" class="action-btn secondary">
+                            <span>⟳</span> Index Folder
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Song List -->
+                <div id="song-list" class="song-list">
+                    <p class="empty-state">No songs in library. Add some music!</p>
+                </div>
+                
+                <!-- Upload Modal -->
+                <div id="upload-modal" class="modal hidden">
+                    <div class="modal-content">
+                        <h2>Add New Song</h2>
+                        <form id="upload-form" class="upload-form">
+                            <div class="form-group">
+                                <label for="song-file">MP3 File</label>
+                                <input type="file" id="song-file" accept=".mp3" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="song-title">Title</label>
+                                <input type="text" id="song-title" placeholder="Song title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="song-artist">Artist</label>
+                                <input type="text" id="song-artist" placeholder="Artist name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="song-album">Album (optional)</label>
+                                <input type="text" id="song-album" placeholder="Album name">
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" id="cancel-upload" class="btn-secondary">Cancel</button>
+                                <button type="submit" class="btn-primary">Add Song</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Stats View -->
+            <section id="stats-view" class="view">
+                <h1>Statistics</h1>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">🎵</span>
+                        <span id="stat-songs" class="stat-value">0</span>
+                        <span class="stat-label">Songs</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🔑</span>
+                        <span id="stat-fingerprints" class="stat-value">0</span>
+                        <span class="stat-label">Fingerprints</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🎯</span>
+                        <span id="stat-unique" class="stat-value">0</span>
+                        <span class="stat-label">Unique Hashes</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">📊</span>
+                        <span id="stat-avg" class="stat-value">0</span>
+                        <span class="stat-label">Avg. per Song</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Toast Notification -->
+        <div id="toast" class="toast hidden">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>
